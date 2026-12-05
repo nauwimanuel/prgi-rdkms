@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Pemeriksaan Metadata {{ asset.kode_aset }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'curation:queue' %}">Kurasi Metadata</a> / {{ asset.kode_aset }}</div>
+<h1>Pemeriksaan Metadata</h1>
+<p class="subtitle">{{ asset.kode_aset }} {{ asset.judul }} · versi {{ meta.versi_skema }} · {{ meta.status_validasi|pill }}</p>
+<div class="grid grid-2">
+<div class="card"><h2>Kelengkapan isian</h2>
+<table><thead><tr><th>Elemen</th><th>Nilai</th><th>Status</th></tr></thead><tbody>
+{% for label, nilai, wajib in checklist %}<tr><td>{{ label }}{% if wajib %}<span class="req">WAJIB</span>{% endif %}</td><td>{{ nilai|default:"–" }}</td>
+<td>{% if nilai %}<span class="pill pill-ok">Terisi</span>{% elif wajib %}<span class="pill pill-bad">Kosong</span>{% else %}<span class="pill pill-neutral">Opsional</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="card"><h2>Keputusan kurasi</h2>
+{% if error %}<div class="alert alert-error" role="alert">{{ error.message }}</div>{% endif %}
+<form method="post">{% csrf_token %}
+  <div class="field"><label for="status">Status baru<span class="req">WAJIB</span></label>
+    <select class="input" id="status" name="status">
+      <option value="Valid">Valid</option><option value="Perlu_revisi">Perlu revisi</option><option value="Diperiksa">Diperiksa (masih ditinjau)</option></select></div>
+  <div class="field {% if error.field == 'catatan' %}has-error{% endif %}" style="margin-top:12px"><label for="catatan">Catatan untuk pemilik</label>
+    <textarea class="input" id="catatan" name="catatan" rows="4"></textarea>
+    <div class="help">Wajib diisi jika status Perlu revisi.</div>
+    {% if error.field == 'catatan' %}<div class="field-error">{{ error.message }}</div>{% endif %}</div>
+  <div class="btn-row" style="margin-top:16px"><button class="btn btn-primary" type="submit">Simpan keputusan</button><a class="btn" href="{% url 'catalog:detail' asset.kode_aset %}">Lihat aset</a></div>
+</form>
+<h3 style="margin-top:20px">Riwayat versi</h3>
+{% for v in versions %}<div class="small">v{{ v.versi_skema }} {{ v.status_validasi|pill }} {% if v.validator %}oleh {{ v.validator }} {{ v.tgl_validasi|date:"d/m/Y" }}{% endif %}</div>{% endfor %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Kelola Aset{% endblock %}
+{% block content %}
+<div class="btn-row" style="justify-content:space-between"><div><h1>Kelola Aset</h1><p class="subtitle">{% if user.is_steward %}Semua aset riset (tampilan Data Steward).{% else %}Aset yang Anda miliki.{% endif %}</p></div>
+{% if user.researcher %}<a class="btn btn-primary" href="{% url 'catalog:new' %}">+ Daftarkan dataset</a>{% endif %}</div>
+<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Judul</th><th>Penelitian</th><th>Akses</th><th>Metadata</th></tr></thead><tbody>
+{% for a, m in rows %}<tr><td>{{ a.kode_aset }}</td><td><a href="{% url 'catalog:detail' a.kode_aset %}">{{ a.judul }}</a>{% if user.is_steward %}<div class="muted small">{{ a.owner }}</div>{% endif %}</td><td>{{ a.research.kode_penelitian }}</td><td>{{ a.access_class|pill }}</td><td>{{ m.status_validasi|pill }} <span class="muted small">v{{ m.versi_skema }}</span></td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty">Belum ada aset. Mulai dengan mendaftarkan dataset.</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Tidak ditemukan{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:40px auto;text-align:center">
+  <h1>Halaman tidak ditemukan</h1>
+  <p class="muted">Aset mungkin belum dapat Anda lihat (metadata belum Valid) atau alamatnya salah.</p>
+  <a class="btn btn-primary" href="{% url 'discovery:search' %}">Jelajah aset</a>
+</div>
+{% endblock %}

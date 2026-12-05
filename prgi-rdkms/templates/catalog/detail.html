@@ -1,0 +1,75 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ asset.kode_aset }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'discovery:search' %}">Jelajah Aset</a> / {{ asset.kode_aset }}</div>
+<h1>{{ asset.judul }}</h1>
+<p class="subtitle">{{ asset.kode_aset }} · {% if asset.is_dataset %}Dataset{% else %}Hasil karya{% endif %} · Pemilik: {{ asset.owner.nama_lengkap }} ({{ asset.owner.unit }}) · {{ asset.access_class|pill }} · Metadata {{ meta.status_validasi|pill }}</p>
+<div class="grid grid-2">
+<div>
+  <div class="card"><h2>Informasi aset</h2>
+    <p>{{ asset.deskripsi }}</p>
+    <dl class="meta">
+      {% if asset.is_dataset %}{% with d=asset.dataset %}
+      <dt>Format</dt><dd>{{ d.format }}</dd>
+      <dt>Sistem koordinat</dt><dd>{{ d.sistem_koordinat|default:"–" }}</dd>
+      <dt>Cakupan wilayah</dt><dd>{{ d.cakupan_wilayah|default:"–" }}</dd>
+      <dt>Resolusi spasial</dt><dd>{% if d.resolusi_spasial_m %}{{ d.resolusi_spasial_m|floatformat:"-2" }} m{% else %}–{% endif %}</dd>
+      <dt>Periode data</dt><dd>{{ d.periode_data_mulai|date:"d/m/Y"|default:"?" }} – {{ d.periode_data_selesai|date:"d/m/Y"|default:"?" }}</dd>
+      {% endwith %}{% else %}{% with o=asset.output %}
+      <dt>Jenis</dt><dd>{{ o.jenis_output }}</dd><dt>DOI/URL</dt><dd>{{ o.doi_url|default:"–" }}</dd>
+      <dt>Tahun terbit</dt><dd>{{ o.tahun_terbit|default:"–" }}</dd><dt>Indeks</dt><dd>{{ o.indeks|default:"–" }}</dd>
+      {% endwith %}{% endif %}
+      <dt>Lisensi</dt><dd>{{ asset.lisensi|default:"–" }}</dd>
+    </dl>
+  </div>
+  <div class="card"><h2>Metadata (versi {{ meta.versi_skema }}, {{ meta.standar_metadata }})</h2>
+    <dl class="meta">{% for label, nilai in meta_fields %}<dt>{{ label }}</dt><dd>{{ nilai }}</dd>{% endfor %}</dl>
+    {% if meta.catatan_validasi %}<div class="alert alert-info" style="margin-top:12px">Catatan Data Steward: {{ meta.catatan_validasi }}</div>{% endif %}
+  </div>
+  <div class="card"><h2>Hubungan aset</h2><p class="muted">Hubungan yang tercatat dan bersumber.</p>
+    <div class="rel-item"><div><div class="rel-kind">Dihasilkan oleh penelitian</div>{{ rel.research.kode_penelitian }} {{ rel.research.judul }}<div class="muted small">Topik: {{ rel.topics|join:", " }}</div></div></div>
+    <div class="rel-item"><div><div class="rel-kind">Bagian dari proyek</div>{{ rel.project.kode_proyek }} {{ rel.project.judul }}</div></div>
+    <div class="rel-item"><div><div class="rel-kind">Tim penelitian</div>{% for m in rel.members %}{{ m.researcher }} ({{ m.peran_dalam_penelitian }}){% if not forloop.last %}, {% endif %}{% endfor %}</div></div>
+    {% for o in rel.outputs %}<div class="rel-item"><div><div class="rel-kind">Digunakan oleh hasil karya</div><a href="{% url 'catalog:detail' o.kode_aset %}">{{ o.kode_aset }} {{ o.judul }}</a></div></div>{% endfor %}
+    {% for o in rel.datasets %}<div class="rel-item"><div><div class="rel-kind">Menggunakan dataset</div><a href="{% url 'catalog:detail' o.kode_aset %}">{{ o.kode_aset }} {{ o.judul }}</a></div></div>{% endfor %}
+    {% for o in rel.sources %}<div class="rel-item"><div><div class="rel-kind">Diturunkan dari</div><a href="{% url 'catalog:detail' o.kode_aset %}">{{ o.kode_aset }} {{ o.judul }}</a></div></div>{% endfor %}
+    {% for o in rel.derivatives %}<div class="rel-item"><div><div class="rel-kind">Menjadi sumber bagi</div><a href="{% url 'catalog:detail' o.kode_aset %}">{{ o.kode_aset }} {{ o.judul }}</a></div></div>{% endfor %}
+    {% if asset.is_dataset %}<div style="margin-top:10px"><a href="{% url 'provenance:history' asset.kode_aset %}">Lihat riwayat asal-usul lengkap →</a></div>{% endif %}
+  </div>
+  <div class="card"><h2>Aset terkait</h2><p class="muted">Rekomendasi berdasarkan informasi yang tercatat. Keputusan pemakaian tetap di tangan peneliti.</p>
+    <div class="grid grid-3">{% for o, reasons in recommendations %}
+      <div class="reco"><div class="rel-kind">{% if o.tipe_aset == "Dataset" %}Dataset{% else %}Hasil karya{% endif %}</div>
+        <a href="{% url 'catalog:detail' o.kode_aset %}"><strong>{{ o.judul }}</strong></a>
+        <div class="muted small" style="margin-top:6px">Alasan: {{ reasons|join:"; " }}</div></div>
+    {% empty %}<p class="muted">Belum ada aset terkait.</p>{% endfor %}</div>
+  </div>
+</div>
+<div>
+  {% if asset.is_dataset %}
+  <div class="card"><h2>Akses berkas</h2>
+    {% if can_download %}
+      <p class="muted">{{ download_reason }}</p>
+      <form method="post" action="{% url 'access:download_link' asset.kode_aset %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Unduh berkas</button></form>
+      <p class="help">Tautan unduhan dibuat oleh server dan berlaku 15 menit.</p>
+    {% else %}
+      <div class="alert alert-info">Berkas perlu persetujuan. {{ download_reason }}</div>
+      {% if not is_owner %}<a class="btn btn-primary" href="{% url 'access:new' asset.kode_aset %}">Minta akses</a>{% endif %}
+    {% endif %}
+    {% if my_requests %}<h3 style="margin-top:16px">Permintaan saya</h3>
+      {% for r in my_requests %}<div class="rel-item"><div><a href="{% url 'access:detail' r.pk %}">{{ r.kode }}</a> {{ r.status_permintaan|pill }}{% if r.is_expired %} {{ "Kedaluwarsa"|pill }}{% endif %}<div class="muted small">Batas akses {{ r.batas_waktu_akses|date:"d/m/Y" }}</div></div></div>{% endfor %}
+    {% endif %}
+  </div>
+  {% endif %}
+  {% if can_manage %}
+  <div class="card"><h2>Kelola klasifikasi</h2>
+    <form method="post" action="{% url 'catalog:change_access' asset.kode_aset %}">{% csrf_token %}
+      <div class="field"><label for="id_access_class">Klasifikasi akses</label>{{ access_form.access_class }}</div>
+      <p class="help">Terbuka hanya bisa dipilih setelah metadata dinyatakan Valid (T4).</p>
+      <button class="btn" type="submit">Simpan</button>
+    </form>
+    {% if user.is_steward %}<p style="margin-top:12px"><a href="{% url 'curation:review' asset.kode_aset %}">Periksa metadata →</a></p>{% endif %}
+  </div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

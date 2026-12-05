@@ -1,0 +1,31 @@
+{% load static ui %}<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PRGI-RDKMS{% endblock %} · PRGI-RDKMS</title>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="Menu utama">
+    <div class="brand"><div class="brand-logo" aria-hidden="true">P</div>
+      <div><div class="brand-name">PRGI-RDKMS</div><div class="brand-sub">PRGI · BRIN</div></div></div>
+    <div class="role-box"><div class="label">Masuk sebagai</div>
+      <strong>{{ user.display_name }}</strong><br><span class="muted small">{{ user_roles|join:", " }}</span></div>
+    <nav class="nav">
+      {% for item in menu %}<a href="{{ item.url }}" class="{% if item.active %}active{% endif %}" {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+    </nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <a href="{% url 'identity:notifications' %}">Notifikasi{% if unread_notifications %}<span class="badge-count">{{ unread_notifications }}</span>{% endif %}</a>
+      <form method="post" action="{% url 'identity:logout' %}">{% csrf_token %}<button class="btn" type="submit">Keluar</button></form>
+    </div>
+    <main class="content">
+      {% for m in messages %}<div class="alert {% if m.tags == 'error' %}alert-error{% else %}alert-success{% endif %}" role="status">{{ m }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+</body>
+</html>

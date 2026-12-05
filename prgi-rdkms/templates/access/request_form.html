@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Minta Akses {{ dataset.asset.kode_aset }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'catalog:detail' dataset.asset.kode_aset %}">{{ dataset.asset.kode_aset }}</a> / Minta akses</div>
+<h1>Formulir Permintaan Akses Dataset</h1>
+<p class="subtitle">Permintaan dikirim ke pemilik data. Status dapat dipantau di menu Permintaan Saya.</p>
+{% if t1_error %}<div class="alert alert-error" role="alert">{{ t1_error }}</div>{% endif %}
+<div class="grid grid-2">
+<form method="post" class="card" novalidate>{% csrf_token %}
+  {% for field in form %}<div class="field {% if field.errors %}has-error{% endif %}" style="margin-bottom:14px">
+    <label for="{{ field.id_for_label }}">{{ field.label }}<span class="req">WAJIB</span></label>{{ field }}
+    {% for e in field.errors %}<div class="field-error" role="alert">{{ e }}</div>{% endfor %}</div>{% endfor %}
+  <div class="btn-row"><button class="btn btn-primary" type="submit">Kirim</button><a class="btn" href="{% url 'catalog:detail' dataset.asset.kode_aset %}">Batal</a></div>
+</form>
+<div class="card"><h2>Dataset</h2><dl class="meta">
+  <dt>Dataset</dt><dd>{{ dataset.asset.kode_aset }} {{ dataset.asset.judul }}</dd>
+  <dt>Klasifikasi akses</dt><dd>{{ dataset.asset.access_class|pill }}</dd>
+  <dt>Pemilik data</dt><dd>{{ dataset.asset.owner }} ({{ dataset.asset.owner.unit }})</dd>
+  <dt>Pemohon</dt><dd>{{ user.display_name }}{% if user.researcher %} ({{ user.researcher.unit }}){% endif %}</dd></dl></div>
+</div>
+{% endblock %}

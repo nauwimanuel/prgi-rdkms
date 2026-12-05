@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Ringkasan Riset{% endblock %}
+{% block content %}
+<h1>Ringkasan Riset</h1><p class="subtitle">Ringkasan aset dan pemanfaatan data sesuai hak akses.</p>
+<div class="grid grid-4">
+  <div class="card"><div class="muted">Aset riset</div><div class="stat">{{ counts.aset }}</div></div>
+  <div class="card"><div class="muted">Terbuka · Terbatas · Rahasia</div><div class="stat">{{ counts.per_akses.Terbuka }} · {{ counts.per_akses.Terbatas }} · {{ counts.per_akses.Rahasia }}</div></div>
+  <div class="card"><div class="muted">Metadata Valid</div><div class="stat">{{ counts.meta_valid }}</div></div>
+  <div class="card"><div class="muted">Peneliti</div><div class="stat">{{ counts.peneliti }}</div></div>
+</div>
+<div class="card"><div class="btn-row" style="justify-content:space-between">
+  <h2>Rekap Permintaan Akses Dataset</h2>
+  <form method="get" class="filters"><input class="input" type="date" name="mulai" value="{{ start|date:'Y-m-d' }}" aria-label="Mulai"><input class="input" type="date" name="selesai" value="{{ end|date:'Y-m-d' }}" aria-label="Selesai"><button class="btn" type="submit">Terapkan</button></form></div>
+  <p class="muted">Periode {{ start|date:"d/m/Y" }} – {{ end|date:"d/m/Y" }}, dicetak {{ today|date:"d/m/Y" }}</p>
+  <div class="table-wrap"><table><thead><tr><th>Kode</th><th>Judul dataset</th><th>Diajukan</th><th>Disetujui</th><th>Ditolak</th><th>Menunggu</th><th>Rata-rata hari</th></tr></thead><tbody>
+  {% for r in rows %}<tr><td>{{ r.kode }}</td><td>{{ r.judul }}</td><td>{{ r.diajukan }}</td><td>{{ r.disetujui }}</td><td>{{ r.ditolak }}</td><td>{{ r.menunggu }}</td><td>{{ r.rata_hari|default:"–" }}</td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty">Tidak ada permintaan pada periode ini.</div></td></tr>{% endfor %}
+  {% if rows %}<tr><td></td><td><strong>Total</strong></td><td><strong>{{ total.diajukan }}</strong></td><td><strong>{{ total.disetujui }}</strong></td><td><strong>{{ total.ditolak }}</strong></td><td><strong>{{ total.menunggu }}</strong></td><td><strong>{{ total.rata_hari|default:"–" }}</strong></td></tr>{% endif %}
+  </tbody></table></div>
+  <p class="muted small" style="margin-top:8px">Dataset berklasifikasi Terbuka tidak memerlukan permintaan akses.</p>
+</div>
+<div class="card"><h2>Aset per unit</h2><table><tbody>{% for r in per_unit %}<tr><td>{{ r.owner__unit__nama_unit }}</td><td>{{ r.jumlah }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

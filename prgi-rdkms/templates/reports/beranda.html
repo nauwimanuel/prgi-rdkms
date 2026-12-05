@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<h1>Selamat datang, {{ user.display_name }}</h1>
+<p class="subtitle">Ringkasan tugas dan aktivitas terbaru Anda.</p>
+{% if tasks %}<div class="grid grid-3">{% for label, n, url in tasks %}
+  <a class="card" href="{% url url %}" style="color:inherit"><div class="muted">{{ label }}</div><div class="stat">{{ n }}</div></a>
+{% endfor %}</div>{% endif %}
+<div class="grid grid-4">
+  <div class="card"><div class="muted">Aset riset</div><div class="stat">{{ counts.aset }}</div><div class="muted small">{{ counts.dataset }} dataset · {{ counts.output }} hasil karya</div></div>
+  <div class="card"><div class="muted">Metadata Valid</div><div class="stat">{{ counts.meta_valid }}</div><div class="muted small">{{ counts.meta_menunggu }} menunggu kurasi</div></div>
+  <div class="card"><div class="muted">Proyek · Penelitian</div><div class="stat">{{ counts.proyek }} · {{ counts.penelitian }}</div></div>
+  <div class="card"><div class="muted">Permintaan akses menunggu</div><div class="stat">{{ counts.permintaan_menunggu }}</div></div>
+</div>
+<div class="grid grid-2">
+  <div class="card"><h2>Aset terbaru</h2>
+    <table><thead><tr><th>Kode</th><th>Judul</th><th>Akses</th></tr></thead><tbody>
+    {% for a in recent %}<tr><td>{{ a.kode_aset }}</td><td><a href="{% url 'catalog:detail' a.kode_aset %}">{{ a.judul }}</a><div class="muted small">{{ a.owner }}</div></td><td>{{ a.access_class|pill }}</td></tr>{% endfor %}
+    </tbody></table>
+    <div style="margin-top:12px"><a class="btn btn-primary" href="{% url 'discovery:search' %}">Jelajah aset</a></div>
+  </div>
+  <div class="card"><h2>Notifikasi</h2>
+    {% for n in notifications %}<div class="rel-item"><div>{% if n.tautan %}<a href="{{ n.tautan }}">{{ n.pesan }}</a>{% else %}{{ n.pesan }}{% endif %}<div class="muted small">{{ n.dibuat_pada|date:"d/m/Y H:i" }}</div></div></div>
+    {% empty %}<p class="muted">Belum ada notifikasi.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Notifikasi{% endblock %}
+{% block content %}
+<h1>Notifikasi</h1><p class="subtitle">Pemberitahuan permintaan akses, keputusan, dan kurasi metadata.</p>
+<div class="card">{% for n in items %}<div class="rel-item"><div>{% if not n.dibaca %}<span class="pill pill-warn">Baru</span> {% endif %}{% if n.tautan %}<a href="{{ n.tautan }}">{{ n.pesan }}</a>{% else %}{{ n.pesan }}{% endif %}<div class="muted small">{{ n.dibuat_pada|date:"d/m/Y H:i" }}</div></div></div>{% empty %}<p class="muted">Belum ada notifikasi.</p>{% endfor %}</div>
+{% endblock %}

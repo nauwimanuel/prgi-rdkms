@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Kurasi Metadata{% endblock %}
+{% block content %}
+<h1>Kurasi Metadata</h1><p class="subtitle">Metadata yang belum Valid dan perlu diperiksa.</p>
+<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Judul</th><th>Pemilik</th><th>Versi</th><th>Status</th><th></th></tr></thead><tbody>
+{% for a, m in rows %}<tr><td>{{ a.kode_aset }}</td><td>{{ a.judul }}</td><td>{{ a.owner }}</td><td>v{{ m.versi_skema }}</td><td>{{ m.status_validasi|pill }}</td><td><a class="btn" href="{% url 'curation:review' a.kode_aset %}">Periksa</a></td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty">Semua metadata sudah Valid. Tidak ada antrean kurasi.</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

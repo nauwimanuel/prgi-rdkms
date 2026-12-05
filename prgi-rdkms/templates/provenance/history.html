@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Asal-usul {{ asset.kode_aset }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'catalog:detail' asset.kode_aset %}">{{ asset.kode_aset }}</a> / Asal-usul</div>
+<h1>Riwayat Asal-usul Dataset</h1>
+<p class="subtitle">{{ asset.kode_aset }} {{ asset.judul }} (Pemilik: {{ asset.owner }})</p>
+<div class="grid grid-2">
+<div class="card"><div class="timeline">
+{% for e in events %}<div class="ev"><strong>{{ e.kegiatan }}</strong>
+  <div class="muted small">{{ e.kode_kejadian }} · {{ e.waktu|date:"d/m/Y H:i" }} · oleh {{ e.pelaku }}{% if e.perangkat_lunak %} · {{ e.perangkat_lunak }}{% endif %}</div>
+  {% if e.derived_from %}<div class="small">Sumber: <a href="{% url 'catalog:detail' e.derived_from.asset.kode_aset %}">{{ e.derived_from.asset.kode_aset }} {{ e.derived_from.asset.judul }}</a></div>{% endif %}
+</div>{% endfor %}
+</div><p class="muted">Jumlah kejadian: {{ events|length }}.</p></div>
+<div class="card"><h2>Dataset sumber</h2>
+{% for d in sources %}<div class="rel-item"><a href="{% url 'catalog:detail' d.asset.kode_aset %}">{{ d.asset.kode_aset }} {{ d.asset.judul }}</a></div>{% empty %}<p class="muted">Tidak ada (bukan dataset turunan).</p>{% endfor %}
+<h2 style="margin-top:16px">Dataset turunan</h2>
+{% for d in derivatives %}<div class="rel-item"><a href="{% url 'catalog:detail' d.asset.kode_aset %}">{{ d.asset.kode_aset }} {{ d.asset.judul }}</a></div>{% empty %}<p class="muted">Belum ada.</p>{% endfor %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Audit Aktivitas{% endblock %}
+{% block content %}
+<h1>Audit Aktivitas</h1><p class="subtitle">Catatan hanya bisa ditambah; tidak bisa diubah atau dihapus melalui aplikasi.</p>
+<form method="get" class="filters" style="margin-bottom:12px"><select class="input" name="aksi" aria-label="Aksi"><option value="">Semua aksi</option>{% for a in actions %}<option {% if a == aksi %}selected{% endif %}>{{ a }}</option>{% endfor %}</select><button class="btn" type="submit">Terapkan</button></form>
+<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Objek</th><th>Detail</th></tr></thead><tbody>
+{% for l in page %}<tr><td>{{ l.waktu|date:"d/m/Y H:i" }}</td><td>{{ l.user|default:"Sistem" }}</td><td>{{ l.aksi }}</td><td>{{ l.objek }} #{{ l.id_objek }}</td><td class="small">{% for k, v in l.detail.items %}{{ k }}: {{ v }}{% if not forloop.last %}; {% endif %}{% endfor %}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty">Belum ada catatan.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="btn-row" style="margin-top:12px">{% if page.has_previous %}<a class="btn" href="?aksi={{ aksi }}&page={{ page.previous_page_number }}">‹ Sebelumnya</a>{% endif %}<span class="muted">Halaman {{ page.number }} dari {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="btn" href="?aksi={{ aksi }}&page={{ page.next_page_number }}">Berikutnya ›</a>{% endif %}</div>
+{% endblock %}

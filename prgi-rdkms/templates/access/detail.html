@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Permintaan {{ req.kode }}{% endblock %}
+{% block content %}
+<div class="breadcrumb">{% if is_pemohon %}<a href="{% url 'access:mine' %}">Permintaan Saya</a>{% else %}<a href="{% url 'access:incoming' %}">Permintaan Masuk</a>{% endif %} / {{ req.kode }}</div>
+<h1>Detail Permintaan {{ req.kode }}</h1>
+<p class="subtitle">{{ req.status_permintaan|pill }}{% if req.is_expired %} {{ "Kedaluwarsa"|pill }}{% endif %} · diajukan {{ req.tgl_permintaan|date:"d/m/Y" }}</p>
+<div class="grid grid-2">
+<div class="card"><h2>Informasi permintaan</h2><dl class="meta">
+  <dt>Dataset</dt><dd><a href="{% url 'catalog:detail' req.dataset.asset.kode_aset %}">{{ req.dataset.asset.kode_aset }} {{ req.dataset.asset.judul }}</a></dd>
+  <dt>Klasifikasi</dt><dd>{{ req.dataset.asset.access_class|pill }}</dd>
+  <dt>Pemilik data</dt><dd>{{ req.dataset.asset.owner }}</dd>
+  <dt>Pemohon</dt><dd>{{ req.pemohon.display_name }}{% if req.pemohon.researcher %} ({{ req.pemohon.researcher.unit }}){% endif %}</dd>
+  <dt>Jenis akses</dt><dd>{{ req.jenis_akses }}</dd>
+  <dt>Tujuan</dt><dd>{{ req.tujuan }}</dd>
+  <dt>Batas waktu akses</dt><dd>{{ req.batas_waktu_akses|date:"d/m/Y" }}</dd>
+  {% if req.tgl_keputusan %}<dt>Diputuskan oleh</dt><dd>{{ req.pemutus }} pada {{ req.tgl_keputusan|date:"d/m/Y H:i" }}</dd>
+  <dt>Alasan keputusan</dt><dd>{{ req.alasan_keputusan }}</dd>{% endif %}
+</dl>
+{% if is_pemohon and req.status_permintaan == "Diajukan" %}<form method="post" action="{% url 'access:cancel' req.pk %}" style="margin-top:16px">{% csrf_token %}<button class="btn" type="submit">Batalkan permintaan</button></form>{% endif %}
+</div>
+<div>
+{% if can_decide %}
+<div class="card"><h2>Keputusan</h2><p class="muted">Tinjau tujuan, catat alasan, lalu setujui atau tolak.</p>
+{% if error and not error.field %}<div class="alert alert-error" role="alert">{{ error.message }}</div>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+  <fieldset class="field" style="border:none;padding:0;margin:0 0 12px"><legend style="font-weight:600;font-size:14px">Keputusan<span class="req">WAJIB</span></legend>
+    <label><input type="radio" name="status" value="Disetujui" style="width:auto"> Setujui</label>&nbsp;&nbsp;
+    <label><input type="radio" name="status" value="Ditolak" style="width:auto"> Tolak</label>
+    {% if error.field == 'status' %}<div class="field-error">{{ error.message }}</div>{% endif %}</fieldset>
+  <div class="field {% if error.field == 'alasan' %}has-error{% endif %}"><label for="alasan">Alasan keputusan<span class="req">WAJIB</span></label>
+    <textarea class="input" id="alasan" name="alasan" rows="4"></textarea>
+    {% if error.field == 'alasan' %}<div class="field-error" role="alert">{{ error.message }}</div>{% endif %}</div>
+  <div class="btn-row" style="margin-top:14px"><button class="btn btn-primary" type="submit">Simpan keputusan</button></div>
+</form></div>
+{% endif %}
+{% if is_pemohon %}<div class="card"><h2>Unduh berkas</h2>
+  {% if can_download %}<p class="muted">{{ download_reason }}</p>
+    <form method="post" action="{% url 'access:download_link' req.dataset.asset.kode_aset %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Unduh berkas</button></form>
+  {% else %}<div class="alert alert-info">{{ download_reason }}</div>{% if req.is_expired %}<a class="btn" href="{% url 'access:new' req.dataset.asset.kode_aset %}">Ajukan permintaan baru</a>{% endif %}{% endif %}
+</div>{% endif %}
+</div></div>
+{% endblock %}

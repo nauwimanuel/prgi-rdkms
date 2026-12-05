@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Jelajah Aset{% endblock %}
+{% block content %}
+<h1>Jelajah Aset</h1>
+<p class="subtitle">Temukan dan pahami hubungan antar-aset riset PRGI.</p>
+<form method="get" class="card" role="search">
+  <div class="searchbar"><label for="q" class="sr-only" hidden>Kata kunci</label>
+    <input class="input" id="q" name="q" value="{{ params.q }}" placeholder="Cari judul, topik, kode, atau pemilik (mis. pesisir)">
+    <button class="btn btn-primary" type="submit">Cari aset</button></div>
+  <div class="filters">
+    <select class="input" name="tipe" aria-label="Jenis aset"><option value="">Jenis: semua</option>
+      <option value="Dataset" {% if params.tipe == "Dataset" %}selected{% endif %}>Dataset</option>
+      <option value="Output" {% if params.tipe == "Output" %}selected{% endif %}>Hasil karya</option></select>
+    <select class="input" name="topik" aria-label="Topik"><option value="">Topik: semua</option>
+      {% for t in topics %}<option {% if params.topik == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+    <select class="input" name="wilayah" aria-label="Wilayah"><option value="">Wilayah: semua</option>
+      {% for w in wilayah_choices %}<option {% if params.wilayah == w %}selected{% endif %}>{{ w }}</option>{% endfor %}</select>
+    <select class="input" name="access_class" aria-label="Klasifikasi akses"><option value="">Akses: semua</option>
+      {% for c in access_choices %}<option {% if params.access_class == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+    <label class="muted small">Periode data <input class="input" type="date" name="periode_mulai" value="{{ params.periode_mulai }}"> – <input class="input" type="date" name="periode_selesai" value="{{ params.periode_selesai }}"></label>
+    {% if searched %}<a class="small" href="{% url 'discovery:search' %}">Reset</a>{% endif %}
+  </div>
+</form>
+<p class="muted"><strong>{{ results|length }} aset ditemukan</strong>{% if params.q %} untuk “{{ params.q }}”{% endif %}</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Kode</th><th>Aset</th><th>Jenis</th><th>Penelitian</th><th>Resolusi</th><th>Akses</th><th>Pemilik</th></tr></thead>
+<tbody>
+{% for a in results %}<tr>
+  <td>{{ a.kode_aset }}</td>
+  <td><a href="{% url 'catalog:detail' a.kode_aset %}"><strong>{{ a.judul }}</strong></a>{% if a.status_meta != "Valid" %} {{ a.status_meta|pill }}{% endif %}</td>
+  <td>{% if a.tipe_aset == "Dataset" %}Dataset{% else %}Hasil karya{% endif %}</td>
+  <td>{{ a.research.kode_penelitian }}</td>
+  <td>{% if a.tipe_aset == "Dataset" and a.dataset.resolusi_spasial_m %}{{ a.dataset.resolusi_spasial_m|floatformat:"-2" }} m{% else %}–{% endif %}</td>
+  <td>{{ a.access_class|pill }}</td><td>{{ a.owner.nama_lengkap }}</td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty"><strong>Tidak ada aset yang cocok.</strong><br>Coba kata kunci lain, kurangi filter, atau <a href="{% url 'discovery:search' %}">reset pencarian</a>.</div></td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

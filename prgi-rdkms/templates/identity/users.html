@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Administrasi Pengguna{% endblock %}
+{% block content %}
+<h1>Daftar Pengguna</h1><p class="subtitle">Administrator mengelola peran dan cakupan. Perubahan peran dapat dilakukan melalui <a href="/admin-django/">panel admin</a>.</p>
+<div class="table-wrap"><table><thead><tr><th>Pengguna</th><th>Nama</th><th>Unit</th><th>Peran</th><th>Status</th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{ u.username }}</td><td>{{ u.display_name }}</td><td>{{ u.researcher.unit|default:"–" }}</td><td>{% for ur in u.userrole_set.all %}{{ ur.role }} <span class="muted small">(sejak {{ ur.tgl_berlaku|date:"d/m/Y" }})</span>{% if not forloop.last %}, {% endif %}{% endfor %}</td><td>{{ u.status_akun }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
